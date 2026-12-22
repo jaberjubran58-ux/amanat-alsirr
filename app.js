@@ -80,11 +80,21 @@ const SECTIONS=[
  ['prayers','🙏','طلبات الصلاة'],['notifs','🔔','الإشعارات'],['settings','⚙️','الإعدادات والتسليم'],
 ];
 let view='home';
+let navStack=[];
 function shell(html){
   $('#lockBtn').style.display='block';
-  $('#app').innerHTML=html+`<nav class="bottom">${[['home','🏠 الرئيسية'],['members','👥 الأعضاء'],['services','✨ الخدمات'],['bible','📖 الكتاب'],['settings','⚙️ الإعدادات']].map(([v,l])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${l}</button>`).join('')}</nav>`;
+  const back=view!=='home'?`<div class="backbar"><button class="btn light backbtn" onclick="goBack()" aria-label="رجوع إلى الصفحة السابقة">→ رجوع</button></div>`:'';
+  $('#app').innerHTML=back+html+`<nav class="bottom">${[['home','🏠 الرئيسية'],['members','👥 الأعضاء'],['services','✨ الخدمات'],['bible','📖 الكتاب'],['settings','⚙️ الإعدادات']].map(([v,l])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${l}</button>`).join('')}</nav>`;
 }
-window.go=v=>{view=v;render();window.scrollTo(0,0);};
+window.go=v=>{
+  if(v===view){render();window.scrollTo(0,0);return;}
+  navStack.push(view);
+  view=v;render();window.scrollTo(0,0);
+};
+window.goBack=()=>{
+  view=navStack.pop()||'home';
+  render();window.scrollTo(0,0);
+};
 $('#lockBtn').onclick=()=>{localStorage.removeItem('sec-code');CODE='';location.reload();};
 
 async function render(){
@@ -118,7 +128,7 @@ async function home(){
   for(const t of['sec_members','sec_events','sec_prayers','sec_notifications']){try{counts[t]=(await list(t)).length;}catch{counts[t]='—';}}
   shell(`
   <div class="hero"><div class="muted" style="color:#cdd6f5">الكنيسة المعمدانية الإنجيلية — حمص، باب السباع</div>
-  <h2>أهلاً، ${esc(NAME||'أمين السر')}</h2><div>منصة تنظيم خدمة أمانة السر — خاصة بك وحدك</div></div>
+  <h2>أهلاً، ${esc(NAME||'أمين السر')}</h2><div>منصة تنظيم خدمة أمانة السر</div></div>
   <div class="hero" style="background:linear-gradient(135deg,#27356b,#3a4a8a)"><div class="muted" style="color:#cdd6f5">📖 آية اليوم</div>
   <div class="verse">«${esc(v[0])}»</div><div class="ref">${esc(v[1])} — ترجمة فاندايك</div>
   <div class="row" style="margin-top:10px"><button class="btn gold small" onclick="shareVerse()">مشاركة الآية</button>
@@ -344,7 +354,7 @@ async function boot(){
     const st=await rpc('sec_status',{});
     if(!st.setup_done){
       $('#app').innerHTML=`<div class="card"><h2>إنشاء حساب أمين السر</h2>
-      <p class="muted">هذا التطبيق خاص بأمين السر وحده. أنشئ حسابك الآن، وبعدها يُغلق إنشاء الحسابات نهائياً.</p>
+      <p class="muted">أنشئ حسابك الآن، وبعدها يُغلق إنشاء الحسابات نهائياً.</p>
       <label>اسمك</label><input id="suName" placeholder="أمين السر">
       <label>اختر رمز دخول (6 أحرف أو أرقام على الأقل)</label><input id="suCode" type="password">
       <label>تأكيد الرمز</label><input id="suCode2" type="password">
