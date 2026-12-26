@@ -39,12 +39,15 @@ nav.bottom button.on{color:#182240;font-weight:800}
 .kv{font-size:15px;line-height:1.9} .kv b{color:#4a5578}
 details{margin:8px 0} summary{cursor:pointer;font-weight:700}
 .check{display:flex;gap:8px;align-items:center} .check input{width:auto;margin:0}
+.credit{position:fixed;bottom:0;right:0;left:0;height:58px;display:flex;align-items:center;justify-content:center;text-align:center;background:#fff;border-top:1px solid #eef1f8;color:#6b7594;font-size:13px;z-index:20;padding:0 12px}
+.credit b{color:#c9a227;font-weight:400;margin:0 6px}
 </style>
 </head>
 <body>
 <header><div><h1>أمانة السر</h1><small>الكنيسة المعمدانية الإنجيلية — حمص، باب السباع</small></div>
 <button class="btn gold small" id="lockBtn" style="display:none">قفل 🔒</button></header>
 <main id="app"><p class="muted">جارٍ التحميل…</p></main>
+<footer class="credit"><b>✦</b>فكرة صموئيل<b>✦</b></footer>
 <div id="toast"></div>
 <script src="config.js"></script>
 <script src="supabase.js"></script>
